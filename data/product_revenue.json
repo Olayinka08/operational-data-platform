@@ -1,27 +1,27 @@
 [
   {
     "product_id": "P005",
-    "total_invoiced": 5653564.0,
-    "invoice_count": 29
+    "total_invoiced": 140299.0,
+    "invoice_count": 24
   },
   {
     "product_id": "P001",
-    "total_invoiced": 3748679.0,
-    "invoice_count": 29
+    "total_invoiced": 76301.0,
+    "invoice_count": 22
   },
   {
     "product_id": "P003",
-    "total_invoiced": 1493291.0,
-    "invoice_count": 21
+    "total_invoiced": 68304.0,
+    "invoice_count": 18
   },
   {
     "product_id": "P004",
-    "total_invoiced": 746983.0,
-    "invoice_count": 26
+    "total_invoiced": 31279.0,
+    "invoice_count": 23
   },
   {
     "product_id": "P002",
-    "total_invoiced": 683776.0,
-    "invoice_count": 15
+    "total_invoiced": 25280.0,
+    "invoice_count": 12
   }
 ]
