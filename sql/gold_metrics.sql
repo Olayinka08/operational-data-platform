@@ -39,7 +39,8 @@ ORDER BY 1, 2;
 CREATE OR REPLACE TABLE gold.customer_health AS
 WITH fin AS (
     SELECT customer_id,
-           MAX(customer_name)       AS customer_name,
+           -- ignore 'UNKNOWN' placeholders so a real name is always kept
+           MAX(CASE WHEN customer_name <> 'UNKNOWN' THEN customer_name END) AS customer_name,
            COUNT(DISTINCT invoice_id) AS invoice_count,
            SUM(total_amount)        AS total_invoiced,
            SUM(CASE WHEN payment_status = 'Paid' THEN total_amount ELSE 0 END) AS paid_amount
@@ -50,7 +51,7 @@ ops AS (
     SELECT customer_id,
            COUNT(order_id)          AS total_orders,
            SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered_orders,
-           SUM(CASE WHEN sla_met = FALSE THEN 1 ELSE 0 END)       AS sla_breaches,
+           SUM(CASE WHEN status = 'Delivered' AND sla_met = FALSE THEN 1 ELSE 0 END) AS sla_breaches,
            ROUND(
                AVG(CASE WHEN status = 'Delivered'
                         THEN actual_days ELSE NULL END), 1
@@ -122,11 +123,12 @@ SELECT
     region,
     COUNT(order_id)                                    AS total_orders,
     SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END) AS delivered,
-    SUM(CASE WHEN sla_met = TRUE THEN 1 ELSE 0 END)    AS on_time,
-    SUM(CASE WHEN sla_met = FALSE THEN 1 ELSE 0 END)   AS late,
+    -- on time and late count delivered orders only (cancelled and in-transit excluded)
+    SUM(CASE WHEN status = 'Delivered' AND sla_met = TRUE  THEN 1 ELSE 0 END) AS on_time,
+    SUM(CASE WHEN status = 'Delivered' AND sla_met = FALSE THEN 1 ELSE 0 END) AS late,
     ROUND(
-        SUM(CASE WHEN sla_met = TRUE THEN 1 ELSE 0 END)
-        / NULLIF(SUM(CASE WHEN status = 'Delivered' THEN 1 ELSE 0 END), 0) * 100
+        SUM(CASE WHEN status = 'Delivered' AND sla_met = TRUE THEN 1 ELSE 0 END)
+        / NULLIF(SUM(CASE WHEN status = 'Delivered' AND sla_met IS NOT NULL THEN 1 ELSE 0 END), 0) * 100
     , 1)                                               AS on_time_rate_pct
 FROM silver.ops_orders
 GROUP BY region
