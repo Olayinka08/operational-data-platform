@@ -138,14 +138,22 @@ ORDER BY on_time_rate_pct DESC;
 -- Definition: revenue and order volume by product.
 -- ─────────────────────────────────────────
 CREATE OR REPLACE TABLE gold.product_revenue AS
-SELECT
-    f.product_id,
-    COUNT(DISTINCT f.invoice_id)    AS invoice_count,
-    ROUND(SUM(f.total_amount), 0)   AS total_invoiced,
-    ROUND(AVG(f.total_amount), 0)   AS avg_invoice_value,
-    COUNT(DISTINCT o.order_id)      AS order_count
-FROM silver.finance_invoices f
-LEFT JOIN silver.ops_orders o
-    ON f.product_id = o.product_id
-GROUP BY f.product_id
-ORDER BY total_invoiced DESC;
+WITH inv AS (
+    SELECT product_id,
+           COUNT(DISTINCT invoice_id)    AS invoice_count,
+           ROUND(SUM(total_amount), 0)   AS total_invoiced,
+           ROUND(AVG(total_amount), 0)   AS avg_invoice_value
+    FROM silver.finance_invoices
+    WHERE payment_status IN ('Paid', 'Pending')
+    GROUP BY product_id
+),
+ord AS (
+    SELECT product_id, COUNT(DISTINCT order_id) AS order_count
+    FROM silver.ops_orders
+    GROUP BY product_id
+)
+SELECT i.product_id, i.invoice_count, i.total_invoiced, i.avg_invoice_value,
+       COALESCE(o.order_count, 0) AS order_count
+FROM inv i
+LEFT JOIN ord o USING (product_id)
+ORDER BY i.total_invoiced DESC;
