@@ -21,7 +21,7 @@ This project is a full medallion data pipeline that solves that problem:
 
 ## Live Dashboard
 
-**[View the live dashboard](https://olayinkabello.github.io/operational-data-platform/)**
+**[View the live dashboard](https://olayinka08.github.io/operational-data-platform/)**
 
 ---
 
@@ -133,7 +133,7 @@ Every metric in the gold layer has a single agreed definition, documented here a
 | `gold.product_revenue` | Revenue and order volume by product |
 
 **Health Score formula:** `(paid_amount / total_invoiced * 50) + (delivered_orders / total_orders * 50)`
-A score of 100 = fully paid and 100% on-time delivery.
+A score of 100 = fully paid and every order delivered.
 
 ---
 
@@ -170,7 +170,7 @@ Tests are grouped by layer:
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/olayinkabello/operational-data-platform.git
+git clone https://github.com/Olayinka08/operational-data-platform.git
 cd operational-data-platform
 
 # 2. Install dependencies
